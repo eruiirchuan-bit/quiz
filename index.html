@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="刷题助手">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<title>刷题助手</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --line:#e5e7eb; --text:#1f2937; --muted:#6b7280;
+  --accent:#2f6bff; --accent-weak:#eff4ff; --green:#16a34a; --green-weak:#ecfdf5;
+  --red:#dc2626; --red-weak:#fef2f2; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65;}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px;}
+header{background:var(--card);border-radius:var(--radius);padding:20px 24px;
+  box-shadow:0 1px 3px rgba(16,24,40,.06);margin-bottom:16px;}
+header h1{margin:0;font-size:20px;}
+header .sub{margin:4px 0 12px;color:var(--muted);font-size:13px;}
+.stat-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{background:#f1f5f9;border-radius:999px;padding:4px 12px;font-size:13px;color:#475569;}
+.chip b{color:var(--text);}
+.panel{background:var(--card);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(16,24,40,.06);}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;align-items:flex-end;}
+.field{flex:1 1 200px;display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:13px;color:var(--muted);}
+select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;
+  font-size:14px;color:var(--text);cursor:pointer;outline:none;max-width:100%;}
+select:focus{border-color:var(--accent);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border-radius:10px;border:1.5px solid transparent;font-size:14px;
+  cursor:pointer;transition:.15s;}
+.btn.primary{background:var(--accent);color:#fff;}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--text);}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.bank-actions{margin-top:4px;}
+.import-msg{display:none;margin-top:10px;font-size:13px;padding:10px 14px;border-radius:10px;
+  white-space:pre-line;line-height:1.6;}
+.import-msg.ok{display:block;background:var(--green-weak);color:var(--green);border:1px solid #bbf7d0;}
+.import-msg.err{display:block;background:var(--red-weak);color:var(--red);border:1px solid #fecaca;}
+.quizTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.badges{display:flex;gap:8px;flex-wrap:wrap;}
+.badge{background:var(--accent-weak);color:var(--accent);font-size:12px;padding:3px 10px;border-radius:999px;}
+.badge.type{background:#f1f5f9;color:#475569;}
+.badge.idx{background:#fff;border:1px solid var(--line);color:var(--muted);}
+.progress{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:999px;overflow:hidden;}
+.progress>div{height:100%;background:var(--accent);border-radius:999px;transition:width .2s;}
+.qstem{font-size:17px;font-weight:600;margin:6px 0 18px;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt{display:flex;align-items:flex-start;text-align:left;width:100%;padding:13px 15px;
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;
+  font-size:15px;color:var(--text);transition:.12s;}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-weak);}
+.opt:disabled{cursor:default;}
+.opt-letter{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;background:#f1f5f9;color:#475569;
+  font-size:13px;font-weight:700;margin-right:11px;margin-top:1px;}
+.opt.selected{border-color:var(--accent);background:var(--accent-weak);}
+.opt.selected .opt-letter{background:var(--accent);color:#fff;}
+.opt.correct{border-color:var(--green);background:var(--green-weak);}
+.opt.correct .opt-letter{background:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:var(--red-weak);}
+.opt.wrong .opt-letter{background:var(--red);color:#fff;}
+.feedback{margin-top:16px;padding:12px 16px;border-radius:11px;font-size:15px;font-weight:500;}
+.feedback.good{background:var(--green-weak);color:var(--green);border:1px solid #bbf7d0;}
+.feedback.bad{background:var(--red-weak);color:var(--red);border:1px solid #fecaca;}
+.fb-icon{font-weight:700;margin-right:6px;}
+.nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.hint{margin:14px 0 0;font-size:12px;color:#9ca3af;}
+.live{margin-top:14px;font-size:13px;color:var(--muted);}
+.score-box{text-align:center;padding:8px 0 4px;}
+.score-num{font-size:56px;font-weight:700;color:var(--accent);}
+.score-num small{font-size:22px;}
+.res-grid{display:flex;justify-content:center;gap:28px;margin:14px 0 4px;flex-wrap:wrap;}
+.res-item{text-align:center;}
+.res-item .n{font-size:22px;font-weight:700;}
+.res-item .l{font-size:12px;color:var(--muted);}
+.res-list{margin-top:18px;display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;}
+.review-item{border:1px solid var(--line);border-left:4px solid #9ca3af;border-radius:10px;padding:10px 14px;font-size:14px;}
+.review-item.ok{border-left-color:var(--green);}
+.review-item.bad{border-left-color:var(--red);}
+.review-item.skip{border-left-color:#f59e0b;}
+.review-head{font-weight:600;margin-bottom:4px;}
+.review-line{color:var(--muted);}
+.empty{color:var(--muted);text-align:center;padding:20px;}
+footer{text-align:center;color:#9ca3af;font-size:12px;margin-top:8px;}
+button,select,input{font-family:inherit;}
+.btn,.opt{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.opt-text{flex:1;}
+@media (max-width:720px){
+  .wrap{padding:14px 12px calc(24px + env(safe-area-inset-bottom));}
+  header{padding:16px;border-radius:12px;}
+  header h1{font-size:18px;}
+  header .sub{font-size:12px;}
+  .panel{padding:16px;border-radius:12px;}
+  .row{gap:10px;}
+  .field{flex:1 1 100%;}
+  .field label{font-size:12px;}
+  select{font-size:16px;padding:11px 12px;}
+  .btn{padding:12px 16px;font-size:15px;min-height:46px;}
+  .qstem{font-size:16.5px;margin:4px 0 14px;}
+  .opt{padding:14px;font-size:15px;min-height:50px;align-items:center;}
+  .opt-letter{width:28px;height:28px;font-size:13px;}
+  .badges{gap:6px;}
+  .badge{font-size:11px;padding:3px 8px;}
+  .nav{gap:8px;}
+  .nav .btn{flex:1 1 auto;}
+  .sticky-nav{position:sticky;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);
+    box-shadow:0 -8px 18px rgba(16,24,40,.06);margin:14px -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));}
+  .hint{font-size:11px;}
+  .score-num{font-size:44px;}
+  .res-grid{gap:18px;}
+  .feedback{font-size:14px;}
+  .review-item{font-size:13.5px;}
+  .stat-chips{gap:6px;}
+  .chip{font-size:12px;padding:3px 10px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 刷题助手</h1>
+    <p class="sub"><span id="bankName">加载中…</span> · 支持上传自己的题库（JSON）</p>
+    <div class="stat-chips">
+      <span class="chip">累计作答 <b id="statTried">0</b> 题</span>
+      <span class="chip">累计正确 <b id="statRight">0</b> 题</span>
+      <span class="chip">累计正确率 <b id="statRate">—</b></span>
+    </div>
+  </header>
+
+  <section class="panel" id="setupPanel">
+    <div class="row">
+      <div class="field"><label>题库</label>
+        <select id="bankSelect"></select>
+      </div>
+      <div class="field"><label>练习范围</label>
+        <select id="chapterSelect"></select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>模式</label>
+        <select id="modeSelect">
+          <option value="practice">练习模式 · 即时判分</option>
+          <option value="exam">测验模式 · 统一判分</option>
+          <option value="browse">背题模式 · 直接看答案</option>
+        </select>
+      </div>
+      <div class="field"><label>题目顺序</label>
+        <select id="orderSelect">
+          <option value="seq">按章节顺序</option>
+          <option value="shuffle">随机打乱</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:0">
+      <button class="btn primary" id="startBtn">开始刷题</button>
+      <button class="btn ghost" id="wrongBtn">错题重练（<span id="wrongCount">0</span>）</button>
+      <button class="btn ghost" id="resetWrongBtn">清空错题本</button>
+    </div>
+    <div class="row bank-actions" style="margin-bottom:0">
+      <button class="btn ghost" id="uploadBtn">⬆️ 上传题库</button>
+      <button class="btn ghost" id="templateBtn">下载模板</button>
+      <button class="btn ghost" id="exportBtn">导出当前题库</button>
+      <button class="btn ghost" id="deleteBankBtn">删除当前题库</button>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    </div>
+    <div class="import-msg" id="importMsg"></div>
+    <p class="hint">题库格式（JSON）：<code>{"chapters":[{"title":"章节名","questions":[...]}]}</code>，也可直接传题目数组。
+      题干用 <code>stem</code>，选项 <code>options</code>，答案 <code>answer</code>（0 起始序号、字母如 "AC"、或 对/错）。
+      请先「下载模板」参考格式。</p>
+  </section>
+
+  <section class="panel" id="quizPanel" hidden>
+    <div class="quizTop">
+      <div class="badges">
+        <span class="badge" id="chapterBadge"></span>
+        <span class="badge type" id="typeBadge"></span>
+        <span class="badge idx" id="idxBadge"></span>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+    <div class="qstem" id="stem"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" hidden></div>
+    <p class="live" id="liveStat"></p>
+    <p class="hint">快捷键：数字键 1~4 选择选项 · Enter 确认/下一题 · ← → 切换题目（练习模式下单选/判断题点击即判分）</p>
+    <div class="nav sticky-nav">
+      <button class="btn ghost" id="prevBtn">← 上一题</button>
+      <button class="btn primary" id="confirmBtn" hidden>确认答案</button>
+      <button class="btn primary" id="nextBtn">下一题 →</button>
+      <button class="btn primary" id="submitBtn" hidden>交卷</button>
+      <button class="btn ghost" id="restartBtn">重新开始</button>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <div class="score-box">
+      <div class="score-num" id="resScore">0<small>分</small></div>
+      <div class="res-grid">
+        <div class="res-item"><div class="n" id="resTotal">0</div><div class="l">总题数</div></div>
+        <div class="res-item" style="color:var(--green)"><div class="n" id="resRight">0</div><div class="l">答对</div></div>
+        <div class="res-item" style="color:var(--red)"><div class="n" id="resWrong">0</div><div class="l">答错</div></div>
+        <div class="res-item" style="color:#f59e0b"><div class="n" id="resSkipped">0</div><div class="l">未作答</div></div>
+      </div>
+    </div>
+    <div class="res-list" id="resList"></div>
+    <div class="nav">
+      <button class="btn primary" id="resultAgainBtn">再来一轮</button>
+      <button class="btn primary" id="redoWrongBtn" hidden>错题重练</button>
+      <button class="btn ghost" id="resultRestartBtn">返回设置</button>
+    </div>
+  </section>
+
+  <footer>上传的题库、错题本与进度均保存在本地浏览器 · 换电脑请用「导出当前题库」备份<br>手机上可在浏览器菜单里「添加到主屏幕」，像 App 一样使用</footer>
+</div>
+<script>
+
+'use strict';
+const BUILTIN_CHAPTERS = [{"id":"1.1","title":"媒体是创意经济","qs":[{"t":"multi","s":"下面关于媒体创意经济描述正确的有？()","o":["不算是一种新的经济形态","有知识产权保护","以现代科技为手段，并把创意物化","进行生产、分配、交换和消费，以提升经济竞争力和生活质量为发展方向的新型经济形态"],"a":[1,2,3]},{"t":"single","s":"广义地讲，传媒产业属于()产业门类的企业。","o":["第一","第二","第三","新兴"],"a":[1]},{"t":"judge","s":"一切有传播能力的载体都称为媒体。()","o":["正确","错误"],"a":[0]}]},{"id":"2.1","title":"广告创意与常用方法","qs":[{"t":"multi","s":"如何进行广告策划？()","o":["首先要筹措资金","明确产品性质","明确市场目标","制定广告策划方案"],"a":[1,2,3]},{"t":"single","s":"广告创意常用方法不包括下面的哪项？","o":["主题展示法","特征凸显法","对比映衬法","大中寓小法"],"a":[3]},{"t":"judge","s":"新兴媒体是包括所有形式(报刊杂志、微博微信等)的媒体。()","o":["正确","错误"],"a":[1]},{"t":"single","s":"下列哪个广告创意法是将广告画面的某部分位置换为产品或服务需要表达的特征，以达到极强的视觉冲击记忆效果的。","o":["机理组装法","醒目加强法","部位替代法","悬念联想法"],"a":[2]}]},{"id":"2.2","title":"广告片与广告词","qs":[{"t":"multi","s":"全新MINI的广告词是什么？","o":["滚开","开溜","有一种生存叫冒险","我的地盘我做主"],"a":[1,2]},{"t":"multi","s":"下列对明星代言广告的说法正确的是？","o":["明星利用知名度，扩大产品影响力，企业和明星两相受益","消费者可以节省选择成本","新闻主播可以代言广告","只要是明星代言的产品都值得信赖"],"a":[0,1]},{"t":"single","s":"广告片成为最现代化和最引入注目的广告形式，是因为它()的特点。","o":["简短有力","生动活泼","寓教于乐","引人入胜"],"a":[1]},{"t":"judge","s":"M&M的经典广告词“不溶在手，只溶在口”，出自著名广告大师伯恩巴克之手。","o":["正确","错误"],"a":[0]},{"t":"judge","s":"广告片是视听皆备、声画分离的一种广告形式。()","o":["正确","错误"],"a":[1]}]},{"id":"2.3","title":"不同媒体广告的区别","qs":[{"t":"multi","s":"印刷媒体的优势有哪些？","o":["容易保存","携带方便","便于读者进行理性思考","静态、单一枯燥"],"a":[0,1,2]},{"t":"multi","s":"下面哪些属于游戏内置广告的策略？()","o":["地毯式轰炸","强制接受","思想控制","精确制导"],"a":[0,3]},{"t":"single","s":"电视越过读写障碍，成为一种最()化的传媒媒体。","o":["生动","形象","大众","有趣"],"a":[2]},{"t":"judge","s":"广播广告内容制作简便，但费用昂贵，投入产出比小。","o":["正确","错误"],"a":[1]},{"t":"judge","s":"新兴媒体不同于传统媒体的信息单向传播，而是信息互动传播。()","o":["正确","错误"],"a":[0]}]},{"id":"2.4","title":"植入式广告","qs":[{"t":"multi","s":"植入式广告的形式包括()。","o":["对白植入","情节植入","形象植入","事件植入"],"a":[0,1,2,3]},{"t":"single","s":"根据品牌形象所具有的符号意义，植入电影、电视或其他媒体中，成为故事主人公个性和内涵的外在表现形式的称为()。","o":["对白植入","情节植入","形象植入","事件植入"],"a":[2]},{"t":"judge","s":"事件植入是指某一品牌的商品成为推动整个故事情节的有机组成部分。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"“植入式广告”是把产品及其服务具有代表性的视听品牌符号融入影视或舞台作品中的一种广告方式。","o":["正确","错误"],"a":[0]},{"t":"multi","s":"“植入式广告”是随着()等的发展而兴起的一种广告形式。","o":["电视","报纸","电影","游戏"],"a":[0,2,3]}]},{"id":"2.5","title":"植入式广告：案例分析","qs":[{"t":"single","s":"课程中讲到的植入式广告案例中，“连粉都不抹”是什么产品的广告词？()","o":["粉饼","保健品","火腿肠","房地产"],"a":[2]},{"t":"judge","s":"广告要追求出其不意的效果必须要打破常规。()","o":["正确","错误"],"a":[0]}]},{"id":"2.6","title":"广告分类","qs":[{"t":"single","s":"广告可以分为商业广告和()。","o":["旅游广告","经济广告","公益广告","事业广告"],"a":[2]},{"t":"judge","s":"在我国，广告收入在传媒公司总收入中占据主要地位。()","o":["正确","错误"],"a":[0]}]},{"id":"2.7","title":"微信广告信息流营销","qs":[{"t":"multi","s":"微信广告信息流营销包括下面哪些方式？()","o":["推广标签","详情外链","推广图片","社交互动"],"a":[0,1,2,3]},{"t":"single","s":"媒体创意经济的独特经济特点？()","o":["一次性销售","不包售后","二次销售","反复倒卖"],"a":[2]},{"t":"single","s":"微信广告定价的依据不包括下面哪项？()","o":["时长","人脉","时段","点击量"],"a":[1]},{"t":"judge","s":"微信不同于其他媒体广告的优势在于：互动性强；通过社交和链接的方式再传播；直接触达消费行为。","o":["正确","错误"],"a":[0]},{"t":"multi","s":"微信广告信息流形式包括()。","o":["流量","盈利","交口相传","点击量"],"a":[0,3]}]},{"id":"3.1","title":"电影是人们的生活方式","qs":[{"t":"single","s":"《三块广告牌》斩获了奥斯卡()。","o":["最佳导演","最佳影片","最佳女主角","最佳剧情"],"a":[2]},{"t":"single","s":"《捉妖记》导演称，所有原型都是由中国古代著作()演绎而来的。","o":["《山海经》","《镜花缘》","《聊斋志异》","《西游记》"],"a":[0]},{"t":"judge","s":"电影是一种需要情绪认同的消遣方式。()","o":["正确","错误"],"a":[0]},{"t":"single","s":"电影诞生之初，是在法国的()。","o":["舞厅","咖啡馆","露天广场","汽车站"],"a":[1]}]},{"id":"3.2","title":"电影的要素","qs":[{"t":"multi","s":"电影吸引人的要素有()。","o":["剧情","演员、导演","音乐","配色"],"a":[0,1,2,3]},{"t":"single","s":"电影吸引观众的三大绝招不包括()。","o":["片名","院线","票房营销","档期"],"a":[1]},{"t":"judge","s":"电影界的明星制实际是观众建立的，但观众无法掌握娱乐的发展方向。","o":["正确","错误"],"a":[1]},{"t":"single","s":"美国电影史上迄今为止票房最高、获奥斯卡奖项最多的影片是()。","o":["《教父》","《阿甘正传》","《指环王》","《泰坦尼克号》"],"a":[3]}]},{"id":"3.3","title":"电影的营销","qs":[{"t":"single","s":"美国电影业总收入中约()是非银幕营销所得。","o":["0.2","0.4","0.6","0.8"],"a":[3]},{"t":"single","s":"电影推广中，可以借用的社会资源媒体不包括()。","o":["银行金融公司","电信行业公司","海报","大型连锁机构"],"a":[2]},{"t":"judge","s":"档期营销除了找准合适的时间，如春节、国庆节之外，还有一种方式是自己制造档期，创造话题度。","o":["正确","错误"],"a":[0]},{"t":"judge","s":"好莱坞仅进行电影的内容输出。()","o":["正确","错误"],"a":[1]},{"t":"multi","s":"下列属于奥斯卡评奖的隐形规则的有()。","o":["优秀的剧情","政治正确","老年情结","动人演技"],"a":[1,2]}]},{"id":"3.4","title":"电影的未来","qs":[{"t":"single","s":"下列不属于中外合拍片的是()。","o":["《狼图腾》","《变形金刚4》","《卧虎藏龙》","《英雄》"],"a":[3]},{"t":"judge","s":"未来电影可以从游戏、小说中得到更多灵感甚至转化，但电影却不能转化为游戏。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"中国是全球第三大电影市场，同时也是增长最快的市场之一。()","o":["正确","错误"],"a":[1]},{"t":"multi","s":"未来电影的特性有()。","o":["屏幕更真实","出现新的互动方式","跨越文化和语言的障碍","私家影院逐步普及"],"a":[0,1,2,3]}]},{"id":"4.1","title":"韩剧","qs":[{"t":"multi","s":"韩剧内容生产的特点有()。","o":["演员外形优越，服饰与画面精美，配乐动听。","编剧水平较高，故事性强","民族性和世界性的拿捏很准确","亚洲文化圈的文化价值认同"],"a":[0,1,2,3]},{"t":"single","s":"韩剧热播的原因不包括()。","o":["制作质量高","给观众带来视觉享受","国家大力引进","韩国经济发达满足观众对未来的想象"],"a":[2]},{"t":"judge","s":"爱情、亲情、友情和信义是韩剧的主要表现主题。()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"经济学家通常认为，所有资源都是有限的，传媒产品也是这样。()","o":["正确","错误"],"a":[1]},{"t":"single","s":"韩剧发挥了电视的娱乐功能，帮助人们逃避压力和负担，带来情绪上的解放感。这种效用是()。","o":["心绪转换效用","人际关系效用","自我确认效用","环境监测效用"],"a":[0]}]},{"id":"4.2","title":"剧集的经济学特征","qs":[{"t":"multi","s":"下列属于无形产品的有？()","o":["收视率","点击率","剧本","电视剧"],"a":[0,1]},{"t":"single","s":"电视剧资金回笼的渠道不包括()。","o":["广告植入","卖给电视台的版权收入","片酬","卖给网络平台的版权收入"],"a":[2]},{"t":"judge","s":"媒体产品也会因为被消费而耗损。()","o":["正确","错误"],"a":[1]},{"t":"single","s":"下列为郑晓龙代表作品的有()。","o":["《金陵十三钗》","《那年花开月正圆》","《永不瞑目》","《渴望》"],"a":[3]}]},{"id":"4.3","title":"剧集的营销和全球化","qs":[{"t":"single","s":"“电视剧”的概念是中国特有的，在日本该概念被称作()。","o":["电视故事片","电视小说","电视戏剧","映画"],"a":[1]},{"t":"judge","s":"美剧在中国流行的一大原因是因为中国人对语言学习和英美文化了解的需要。()","o":["正确","错误"],"a":[0]}]},{"id":"4.4","title":"网络剧","qs":[{"t":"single","s":"《亮剑》走红的原因是()。","o":["冲击理想化英雄人物形象","对传统精神的传承","狂欢化氛围的塑造","以上皆是"],"a":[3]},{"t":"single","s":"网络剧的播放媒介不包括()。","o":["电脑","手机","电视","平板电脑"],"a":[2]},{"t":"judge","s":"电视剧无论在什么平台播出，剧情、台词、角色塑造等才是最重要的。","o":["正确","错误"],"a":[0]}]},{"id":"4.5","title":"剧集案例分析","qs":[{"t":"multi","s":"《权力的游戏》的衍生产品有()。","o":["图书","桌游","卡牌","漫画"],"a":[0,1,2,3]},{"t":"single","s":"下列哪个特点最符合互联网的属性？()","o":["地域性","精英化","草根化","时效性"],"a":[2]},{"t":"judge","s":"电视剧有一定的教育功能，能够增进知识积累。()","o":["正确","错误"],"a":[0]}]},{"id":"5.1","title":"电视综艺节目的特征","qs":[{"t":"single","s":"电视综艺节目的特点不包括()。","o":["内容非常丰富","知识、趣味性强","表现形式单一","播放形式多样化"],"a":[2]},{"t":"single","s":"综艺节目开辟讨论社群，这在传播学上被称为()。","o":["议程设置","意见领袖","深度访谈","焦点访谈"],"a":[3]},{"t":"judge","s":"电视综艺节目包含了几乎所有的娱乐艺术内容，是电视节目中娱乐价值最高的形态。","o":["正确","错误"],"a":[0]},{"t":"judge","s":"电视综艺节目具有人群限制，不同的综艺适合不同的受众，很难做到老少皆宜。()","o":["正确","错误"],"a":[1]}]},{"id":"5.2","title":"综艺节目的类别（上）","qs":[{"t":"multi","s":"下列哪些类型的选手会容易被综艺节目导演选中？()","o":["有故事性的人","外形优越的人","平淡内向的人","镜头感好的人"],"a":[0,1,3]},{"t":"single","s":"益智博彩类综艺节目的特征不包括()。","o":["竞争性","刺激性","参与性","潮流性"],"a":[3]},{"t":"judge","s":"央视《幸运52》的创办标志着中国电视益智类节目的开始。()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"体育赛事和娱乐综艺是泾渭分明的。()","o":["正确","错误"],"a":[1]},{"t":"multi","s":"下列属于广义上的综艺节目的有()。","o":["春节联欢晚会","奥斯卡颁奖晚会","超级女声","非常6+1"],"a":[0,1,2,3]}]},{"id":"5.3","title":"综艺节目的类别（下）","qs":[{"t":"single","s":"传媒的“二八法则”是指20%靠()，80%靠()。","o":["娱乐；新闻","电影；综艺","新闻；娱乐","综艺；电影"],"a":[2]},{"t":"single","s":"脱口秀这种形式起源于()。","o":["美国","英国","法国","德国"],"a":[0]},{"t":"judge","s":"《奥普拉秀》是美国脱口秀的鼻祖。()","o":["正确","错误"],"a":[1]},{"t":"single","s":"在美国等西方国家，电视谈话节目可占据所有电视节目的()。","o":["30-40%","40-50%","50-60%","60-70%"],"a":[3]}]},{"id":"5.4","title":"国外的综艺节目","qs":[{"t":"multi","s":"下列属于旅游类综艺的是()。","o":["《花儿与少年》","《花样姐姐》","《旅人日志》","《电视冠军》"],"a":[0,1,2]},{"t":"single","s":"综艺节目抓住观众的手段不包括()","o":["搞笑","猎奇","煽情","曲折"],"a":[3]},{"t":"single","s":"下面代表了中国电视综艺最新发展阶段的是()。","o":["游戏娱乐","真人秀","明星+表演","益智博彩"],"a":[1]},{"t":"judge","s":"古玩类的综艺节目体现了传媒的文化传承功能。()","o":["正确","错误"],"a":[0]}]},{"id":"5.5","title":"网络综艺","qs":[{"t":"single","s":"下列不属于由国外引进的综艺节目的是()。","o":["《极限挑战》","《中国好声音》","《奔跑吧兄弟》","《非诚勿扰》"],"a":[3]},{"t":"single","s":"《奇葩说》是一档由()出品的辩论元素的网络综艺节目。","o":["腾讯","爱奇艺","优酷","搜狐"],"a":[1]},{"t":"judge","s":"《火星情报局》一类的综艺可以借助大数据对用户进行画像从而调整自己的内容和选题。","o":["正确","错误"],"a":[0]},{"t":"judge","s":"相较传统的电视综艺节目，网络综艺节目的话题会更为开放和大胆。","o":["正确","错误"],"a":[0]},{"t":"single","s":"网络综艺节目的特征不包括()。","o":["展现自我观点","互联网语境下的多样形式","延后式互动","表达青年文化"],"a":[2]}]},{"id":"6.1","title":"什么是主题公园","qs":[{"t":"multi","s":"主题公园的载体是什么？()","o":["环境塑造","园林布局","兴趣游客","特色民俗"],"a":[0,1]},{"t":"single","s":"观光类主题公园“宏村”位于哪个省？()","o":["江西","辽宁","安徽","江苏"],"a":[2]},{"t":"single","s":"主题公园起源于哪个国家？()","o":["英国","日本","丹麦","荷兰"],"a":[3]},{"t":"judge","s":"规模经济指横跨传媒市场的多种产品组合，以实现效益最大化。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"鲁其特主题乐园位于德国，以过山车为主。()","o":["正确","错误"],"a":[0]}]},{"id":"6.2","title":"迪斯尼主题公园（上）","qs":[{"t":"multi","s":"迪斯尼的核心领域包括()。","o":["媒体网络","主题乐园","影视娱乐","消费者产品"],"a":[0,1,2,3]},{"t":"single","s":"截至2018年，全球共有()个迪斯尼乐园。","o":["5","6","7","8"],"a":[1]},{"t":"single","s":"下列哪部动画片不属于迪斯尼的作品？()","o":["《冰雪奇缘》","《美女与野兽》","《乐高大电影》","《小鹿斑比》"],"a":[2]},{"t":"judge","s":"迪斯尼玩偶除了娱乐功能，还能带给人群体认同感。()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"迪斯尼是好莱坞十大电影制片商之一。()","o":["正确","错误"],"a":[0]}]},{"id":"6.3","title":"迪斯尼主题公园（下）","qs":[{"t":"single","s":"以下哪个不是迪斯尼的四大主题园区之一？()","o":["美国小镇","冒险世界","小小世界","未来世界"],"a":[2]},{"t":"single","s":"娱乐产业的动力机制是()。","o":["科技推动力","文化创造力","商业筹划力","以上皆是"],"a":[3]},{"t":"single","s":"迪斯尼排队为什么不设置座位？()","o":["节约成本","考虑不周","便于参与花车游行","游客不需要"],"a":[2]},{"t":"judge","s":"迪斯尼采用的策略是多次投入多次产出。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"迪斯尼的定价策略采用了弹性策略。()","o":["正确","错误"],"a":[0]}]},{"id":"6.4","title":"中国主题影视城","qs":[{"t":"single","s":"影视城兴起的原因有？()","o":["比传统观光旅游有意思","具备“移情”功能，让人们得以释放现实压力","满足人们“明星自我”的主体愿望","以上皆是"],"a":[3]},{"t":"judge","s":"目前我国的影视拍摄基地没有与游客产生太多共鸣。()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"对于影视主题乐园来说，互动感无足轻重不太必要。()","o":["正确","错误"],"a":[1]}]},{"id":"6.5","title":"影视旅游的商业利益与生态平衡","qs":[{"t":"single","s":"萨勒姆小镇保留有中国()建筑。","o":["京派","苏派","海派","徽派"],"a":[3]},{"t":"single","s":"《红字》小说的作者是？()","o":["詹姆斯·帕特森","约瑟夫·海勒","纳达尼尔·霍桑","艾萨克·阿西莫夫"],"a":[2]},{"t":"single","s":"大都会博物馆位于美国哪个城市？()","o":["华盛顿","纽约","洛杉矶","匹兹堡"],"a":[1]},{"t":"judge","s":"影视旅游的商业利益如果与生态环境发生冲突，也是违背文化传承的。()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"VR技术对于保护原生态环境来说可以起到一定的帮助。()","o":["正确","错误"],"a":[0]}]},{"id":"6.6","title":"影视旅游的产业链","qs":[{"t":"multi","s":"下面哪些是上海的剧种？()","o":["越剧","昆曲","沪剧","徽剧"],"a":[0,1,2]},{"t":"single","s":"影视主题公园的可持续性发展的原动力在于()的传播。","o":["经济效益","品牌价值","文化精神","娱乐口碑"],"a":[2]},{"t":"judge","s":"上海是一个多元文化交融的城市。()","o":["正确","错误"],"a":[0]}]},{"id":"6.7","title":"“后电影产品”的开发","qs":[{"t":"judge","s":"美国西部不毛之地变为娱乐天堂，靠的是创造力。()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"中国影视旅游，拍摄不是文化符号的传达，而场景再现则传达了文化符号。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"影视产业的衍生产品想要成功，最重要的是形成“想象的共同体”。()","o":["正确","错误"],"a":[0]},{"t":"single","s":"下列为指环王拍摄地的是()。","o":["墨尔本","新西兰","斐济","普吉岛"],"a":[1]}]},{"id":"7.1","title":"媒体自身品牌建设","qs":[{"t":"multi","s":"媒体的功能有()。","o":["舆论引导","文化传承","社会协调","娱乐"],"a":[0,1,2,3]},{"t":"single","s":"会特别关注某个公众号，体现了对媒体品牌的()。","o":["美誉度","知晓度","记忆度","忠诚度"],"a":[3]}]},{"id":"7.2","title":"国内媒体品牌建设","qs":[{"t":"single","s":"旅游卫视改版于哪个电视台的旅游综合频道？()","o":["河南电视台","海南电视台","湖北电视台","安徽电视台"],"a":[1]},{"t":"single","s":"芒果TV在内容上的最新战略是()。","o":["独播","升级","独特","丰富"],"a":[2]},{"t":"judge","s":"旅游卫视的频道广告词是“身未动，心已远。”()","o":["正确","错误"],"a":[0]},{"t":"single","s":"时尚的来源可以从哪里寻找？()","o":["日常生活态度和方式","前卫和另类的潮牌","传统和古典元素","以上皆是"],"a":[3]}]},{"id":"7.3","title":"国外媒体品牌建设","qs":[{"t":"multi","s":"韩国On Style一档明星亲姐妹为主角的真人秀节目，邀请的是以下哪两位女星？()","o":["郑秀妍","孙娜恩","孙世恩","郑秀晶"],"a":[0,3]},{"t":"multi","s":"关于Fashion TV，说法正确的有()。","o":["是法国的时尚电视媒体","成立于1997年","是世界上第二个覆盖全球的24小时播放的时尚频道","英语缩写是FTV"],"a":[0,1,3]},{"t":"single","s":"Channel 4是一家()公共服务广播公司。","o":["美国","法国","英国","德国"],"a":[2]},{"t":"judge","s":"Get it Beauty是美国第一个美妆类的节目。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"One to Watch是fashionTv的核心节目。()","o":["正确","错误"],"a":[1]}]},{"id":"7.4","title":"互联网品牌建设","qs":[{"t":"multi","s":"以下哪些是互联网品牌建设成功的元素？","o":["产品体验娱乐化","品牌成为便于记忆的符号","承载一个好故事","借助热点势头"],"a":[0,1,2,3]},{"t":"judge","s":"贝佐斯的品牌理念是“网上购物，品牌最重要。”()","o":["正确","错误"],"a":[0]},{"t":"judge","s":"“百度”的命名来源于“众里寻他千百度。”","o":["正确","错误"],"a":[0]}]},{"id":"8.1","title":"媒体人贵在创意","qs":[{"t":"judge","s":"传媒独特的功能使其对人才需求与其他行业不一样。()","o":["正确","错误"],"a":[0]}]},{"id":"8.2","title":"领导创新力","qs":[{"t":"multi","s":"可以通过下面哪些选项来判断你具有领导力？()","o":["想方设法为你的上司提供最新的信息和数据","能列数出每个业务部门的主要客户","能通过资源共享来帮助比较落后的部门","能在短期内增加其他部门与你关系良好人员的名单"],"a":[0,1,2,3]},{"t":"multi","s":"下面哪些属于提问的艺术？()","o":["处理这个问题遇到困难我可以放弃么？","我能从这个问题中学到什么？","有哪些有效的方法来解决这个问题？","我如何能有效地解决这个问题？"],"a":[1,2,3]}]},{"id":"8.3","title":"黎瑞刚个人成就","qs":[{"t":"multi","s":"下列哪些属于黎瑞刚的创举？()","o":["把媒体延伸到体育产业","涉足大陆、香港、英国乃至全球媒体业","创造了制播分离概念","推广了体育广告产业"],"a":[0,1]},{"t":"single","s":"制播分离的概念最早起源于()。","o":["美国","韩国","中国","英国"],"a":[3]},{"t":"single","s":"制播分离有利于拓宽节目()，聚集全社会的力量，制作更多优质节目。","o":["空间","地域","生产平台","社会效应"],"a":[2]},{"t":"judge","s":"“东方宽频”的成功推出，是黎瑞刚关注数字新媒体技术与传统内容生产的嫁接重要成果。()","o":["正确","错误"],"a":[0]}]},{"id":"8.4","title":"黎瑞刚的创意产业","qs":[{"t":"multi","s":"黎瑞刚的领导素质中下面哪些属于对他的知识结构的分析？()","o":["兴趣多样","自修传媒运营管理，收获颇丰","熟悉媒体，本来就是媒体人","科班出生，专业功底扎实"],"a":[0,2,3]},{"t":"single","s":"由美国梦工厂和东方梦工厂共同制作的()，史无前例地开发出普通话和英文两种口型版本。该片的整体衍生产品零售额高达1.5亿人民币，创下行业记录。","o":["《花木兰》","《天书奇谭》","《功夫熊猫3》","《宝莲灯》"],"a":[2]},{"t":"single","s":"东方梦工厂是由黎瑞刚打造的以()为核心的完整的家庭娱乐产业链。","o":["戏剧","综艺","体育竞技","动画"],"a":[3]},{"t":"multi","s":"黎瑞刚的改革措施包括哪些？()","o":["矩阵式管理","品牌运营","国际化合作之路","开拓新媒体业务"],"a":[0,1,2,3]}]},{"id":"8.5","title":"马化腾","qs":[{"t":"single","s":"腾讯新定位要专注做的事情不包括()。","o":["做连接","做工具","做媒体","做生态"],"a":[2]},{"t":"single","s":"下列有关马化腾的领导艺术说法错误的是？()","o":["个性魅力：务实低调，克制耐心","合伙创业：全权控制","困境求生：寻求机遇，坚韧实干","业务管理：部门协调，增强沟通"],"a":[1]},{"t":"judge","s":"腾讯新定位中提到的一个目标是：腾讯要成为各行各业的“数字化助手”，助力各行各业实现数字化转型升级。()","o":["正确","错误"],"a":[0]}]},{"id":"8.6","title":"媒体领导人物的启示","qs":[{"t":"multi","s":"关于“赢”字结构与管理的意义描述正确的是？()","o":["亡：置之死地而后生的意识","口：口才","月：绩效评估","贝：金钱意识"],"a":[1,2,3]},{"t":"judge","s":"泰罗认为领导是对组织内群体或个人施加影响的活动过程。()","o":["正确","错误"],"a":[1]},{"t":"judge","s":"从领导风格来看协调者是和蔼型的。()","o":["正确","错误"],"a":[0]},{"t":"multi","s":"领导的风格有哪些？()","o":["社交型","指挥型","思考型","协调型"],"a":[0,1,2,3]}]},{"id":"8.7","title":"网络游戏创意人才","qs":[{"t":"multi","s":"网络游戏创意人才所需的素质？()","o":["哲学素养","视觉美感","故事高手","音乐素养"],"a":[0,1,2,3]},{"t":"judge","s":"网络游戏音乐中的欧洲经典音乐能让玩家体味悲壮、优雅，探寻生命的价值与意义。()","o":["正确","错误"],"a":[0]}]}];
+const BUILTIN_NAME = '内置题库 · 媒体创意经济：玩转互联网时代';
+const TYPE_NAME = { single: '单选题', multi: '多选题', judge: '判断题' };
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 超出配额时静默 */ } },
+};
+
+const K_UPLOADED = 'mq_uploaded_banks';
+const K_CURRENT = 'mq_current_bank';
+
+// ---------------- banks ----------------
+function builtinBank() { return { id: 'builtin', name: BUILTIN_NAME, chapters: BUILTIN_CHAPTERS }; }
+function uploadedBanks() { return store.get(K_UPLOADED, {}); }
+function allBanks() {
+  const up = uploadedBanks();
+  return [builtinBank()].concat(Object.keys(up).map((k) => up[k]));
+}
+function bankById(id) { return allBanks().find((b) => b.id === id) || builtinBank(); }
+function bankTotal(b) { let n = 0; b.chapters.forEach((ch) => { n += ch.qs.length; }); return n; }
+
+let curBankId = store.get(K_CURRENT, 'builtin');
+if (!allBanks().some((b) => b.id === curBankId)) curBankId = 'builtin';
+function curBank() { return bankById(curBankId); }
+
+let flat = [];
+function rebuildFlat() {
+  flat = [];
+  curBank().chapters.forEach((ch) => ch.qs.forEach((q, i) => {
+    flat.push({ cid: ch.id, chapter: ch.title, idx: i, q });
+  }));
+}
+rebuildFlat();
+
+const wrongKey = () => 'mq_wrong_' + curBankId;
+const statsKey = () => 'mq_stats_' + curBankId;
+function wrongBook() { return store.get(wrongKey(), {}); }
+function setWrong(id, on) {
+  const w = wrongBook();
+  if (on) w[id] = 1; else delete w[id];
+  store.set(wrongKey(), w);
+  refreshWrongCount();
+}
+let stats = store.get(statsKey(), { tried: 0, right: 0 });
+function saveStats() { store.set(statsKey(), stats); }
+const qidOf = (r) => r.cid + '-' + r.idx;
+
+// ---------------- session state ----------------
+let pool = [];
+let pos = 0;
+let mode = 'practice';
+let answers = [];
+let examDone = false;
+
+const setupPanel = $('setupPanel'), quizPanel = $('quizPanel'), resultPanel = $('resultPanel');
+
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+function buildChapterSelect() {
+  const sel = $('chapterSelect');
+  sel.innerHTML = '';
+  const optAll = document.createElement('option');
+  optAll.value = 'all'; optAll.textContent = '全部题目（' + flat.length + ' 题）';
+  sel.appendChild(optAll);
+  curBank().chapters.forEach((ch) => {
+    const o = document.createElement('option');
+    const label = /^\d+(\.\d+)?$/.test(String(ch.id)) ? ch.id + ' · ' + ch.title : ch.title;
+    o.value = ch.id; o.textContent = label + '（' + ch.qs.length + ' 题）';
+    sel.appendChild(o);
+  });
+}
+
+function refreshWrongCount() { $('wrongCount').textContent = Object.keys(wrongBook()).length; }
+function refreshHeaderStats() {
+  const rate = stats.tried ? Math.round((stats.right / stats.tried) * 100) : 0;
+  $('statTried').textContent = stats.tried;
+  $('statRight').textContent = stats.right;
+  $('statRate').textContent = stats.tried ? rate + '%' : '—';
+  $('bankName').textContent = curBank().name + '（' + flat.length + ' 题）';
+  refreshWrongCount();
+}
+function refreshBankSelect() {
+  const sel = $('bankSelect');
+  sel.innerHTML = '';
+  allBanks().forEach((b) => {
+    const o = document.createElement('option');
+    o.value = b.id;
+    o.textContent = b.name + '（' + bankTotal(b) + ' 题）';
+    sel.appendChild(o);
+  });
+  sel.value = curBankId;
+  $('deleteBankBtn').disabled = curBankId === 'builtin';
+}
+
+function switchBank(id) {
+  curBankId = id;
+  store.set(K_CURRENT, id);
+  rebuildFlat();
+  stats = store.get(statsKey(), { tried: 0, right: 0 });
+  buildChapterSelect();
+  refreshHeaderStats();
+  refreshBankSelect();
+  restart();
+}
+
+// ---------------- quiz flow ----------------
+function startSession(m, fromWrong) {
+  mode = m;
+  examDone = false;
+  const ch = $('chapterSelect').value;
+  let src = flat;
+  if (fromWrong) {
+    const w = wrongBook();
+    src = flat.filter((r) => w[qidOf(r)]);
+    if (!src.length) { alert('错题本是空的，先去练习几道题吧～'); return; }
+  } else if (ch !== 'all') {
+    const filtered = flat.filter((r) => r.cid === ch);
+    if (filtered.length) src = filtered;
+  }
+  pool = src.slice();
+  if ($('orderSelect').value === 'shuffle') shuffle(pool);
+  pos = 0;
+  answers = pool.map(() => ({ sel: [], done: false, ok: null }));
+  setupPanel.hidden = true;
+  quizPanel.hidden = false;
+  resultPanel.hidden = true;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function cur() { return pool[pos]; }
+function curAns() { return answers[pos]; }
+
+function render() {
+  if (!pool.length) return;
+  const r = cur(), a = curAns(), q = r.q;
+  $('chapterBadge').textContent = r.chapter;
+  $('typeBadge').textContent = TYPE_NAME[q.t];
+  $('idxBadge').textContent = (pos + 1) + ' / ' + pool.length;
+  $('progressBar').style.width = ((pos) / pool.length * 100) + '%';
+  $('stem').textContent = q.s;
+  const box = $('options');
+  box.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    const letter = document.createElement('span');
+    letter.className = 'opt-letter';
+    letter.textContent = LETTERS[i];
+    btn.appendChild(letter);
+    const txt = document.createElement('span');
+    txt.className = 'opt-text';
+    txt.textContent = opt;
+    btn.appendChild(txt);
+    if (mode === 'browse') {
+      if (q.a.includes(i)) btn.classList.add('correct');
+      btn.disabled = true;
+    } else {
+      if (a.sel.includes(i)) btn.classList.add('selected');
+      if (a.done) {
+        if (q.a.includes(i)) btn.classList.add('correct');
+        else if (a.sel.includes(i)) btn.classList.add('wrong');
+        btn.disabled = true;
+      } else if (mode === 'practice' && q.t !== 'multi') {
+        btn.addEventListener('click', () => pickOption(i));
+      } else {
+        btn.addEventListener('click', () => toggleOption(i));
+      }
+    }
+    box.appendChild(btn);
+  });
+  const fb = $('feedback');
+  fb.hidden = !(a.done && mode === 'practice');
+  if (a.done && mode === 'practice') {
+    fb.className = 'feedback ' + (a.ok ? 'good' : 'bad');
+    fb.innerHTML = a.ok
+      ? '<span class="fb-icon">✓</span> 回答正确！'
+      : '<span class="fb-icon">✗</span> 回答错误。正确答案：' + fmtAnswer(q);
+  }
+  $('confirmBtn').hidden = !(mode === 'practice' && q.t === 'multi' && a.sel.length > 0 && !a.done);
+  $('submitBtn').hidden = !(mode === 'exam' && !examDone);
+  $('submitBtn').textContent = answers.filter((x) => x.sel.length > 0).length === pool.length ? '交卷' : '交卷（未答 ' + (pool.length - answers.filter((x) => x.sel.length > 0).length) + ' 题）';
+  $('prevBtn').disabled = pos === 0;
+  const last = pos === pool.length - 1;
+  $('nextBtn').hidden = mode === 'exam' && last;
+  $('nextBtn').textContent = mode === 'practice' && last ? '查看成绩 →' : '下一题 →';
+  updateLiveStats();
+}
+
+function fmtAnswer(q) {
+  if (q.t === 'judge') return q.a[0] === 0 ? '对（正确）' : '错（错误）';
+  return q.a.map((i) => LETTERS[i] + '（' + q.o[i] + '）').join('、');
+}
+function fmtMyAnswer(r) {
+  const a = answers[r] ? answers[r].sel : [];
+  if (!a.length) return '未作答';
+  const q = pool[r].q;
+  if (q.t === 'judge') return a.map((i) => (i === 0 ? '对' : '错')).join('、');
+  return a.map((i) => LETTERS[i]).join('');
+}
+
+function toggleOption(i) {
+  const a = curAns();
+  if (a.done) return;
+  if (cur().q.t === 'multi') {
+    const at = a.sel.indexOf(i);
+    if (at >= 0) a.sel.splice(at, 1); else a.sel.push(i);
+    a.sel.sort((x, y) => x - y);
+  } else {
+    a.sel = [i];
+  }
+  render();
+}
+
+function pickOption(i) {
+  if (curAns().done) return;
+  toggleOption(i);
+  grade();
+}
+
+function grade() {
+  const r = cur(), a = curAns(), q = r.q;
+  if (!a.sel.length || a.done) return;
+  const ok = a.sel.length === q.a.length && a.sel.every((v, k) => v === q.a[k]);
+  a.done = true; a.ok = ok;
+  setWrong(qidOf(r), !ok);
+  stats.tried += 1;
+  if (ok) stats.right += 1;
+  saveStats();
+  refreshHeaderStats();
+  render();
+}
+
+function confirmMulti() { if (mode === 'practice' && cur().q.t === 'multi') grade(); }
+
+function gotoNext() {
+  if (mode === 'exam') {
+    if (pos < pool.length - 1) { pos++; render(); }
+    return;
+  }
+  if (pos < pool.length - 1) { pos++; render(); window.scrollTo(0, 0); }
+  else if (mode === 'practice') showResult();
+  else { pos = 0; render(); }
+}
+function gotoPrev() { if (pos > 0) { pos--; render(); } }
+
+function updateLiveStats() {
+  if (mode === 'exam') {
+    const picked = answers.filter((a) => a.sel.length > 0).length;
+    $('liveStat').textContent = '本轮：已选 ' + picked + ' / ' + pool.length + ' 题，全部作答后可交卷';
+    return;
+  }
+  const done = answers.filter((a) => a.done);
+  const right = done.filter((a) => a.ok).length;
+  $('liveStat').textContent = '本轮：已答 ' + done.length + ' / ' + pool.length + ' · 正确 ' + right + ' · 正确率 ' + (done.length ? Math.round(right / done.length * 100) + '%' : '—');
+}
+
+function submitExam() {
+  examDone = true;
+  answers.forEach((a, i) => {
+    if (!a.done && a.sel.length) {
+      const q = pool[i].q;
+      const ok = a.sel.length === q.a.length && a.sel.every((v, k) => v === q.a[k]);
+      a.done = true; a.ok = ok;
+      setWrong(qidOf(pool[i]), !ok);
+      stats.tried += 1;
+      if (ok) stats.right += 1;
+    }
+  });
+  saveStats(); refreshHeaderStats();
+  showResult();
+}
+
+function showResult() {
+  quizPanel.hidden = true;
+  resultPanel.hidden = false;
+  const graded = answers.filter((a) => a.done);
+  const right = graded.filter((a) => a.ok).length;
+  const wrong = graded.filter((a) => !a.ok).length;
+  const skipped = pool.length - graded.length;
+  $('resScore').textContent = graded.length ? Math.round(right / graded.length * 100) : 0;
+  $('resRight').textContent = right;
+  $('resWrong').textContent = wrong;
+  $('resTotal').textContent = pool.length;
+  $('resSkipped').textContent = skipped;
+  const list = $('resList');
+  list.innerHTML = '';
+  if (!wrong && !skipped) {
+    list.innerHTML = '<p class="empty">🎉 全部答对，太棒了！</p>';
+  } else {
+    answers.forEach((a, i) => {
+      if (!a.done || !a.ok) list.appendChild(reviewRow(i));
+    });
+    if (!list.children.length) list.innerHTML = '<p class="empty">本轮没有错题。</p>';
+  }
+  $('redoWrongBtn').hidden = wrong === 0;
+}
+
+function reviewRow(i) {
+  const r = pool[i], a = answers[i], q = r.q;
+  const div = document.createElement('div');
+  div.className = 'review-item ' + (a.done ? (a.ok ? 'ok' : 'bad') : 'skip');
+  const head = document.createElement('div');
+  head.className = 'review-head';
+  head.textContent = '[' + r.chapter + '] ' + q.s;
+  div.appendChild(head);
+  const your = document.createElement('div');
+  your.className = 'review-line';
+  your.textContent = '你的答案：' + fmtMyAnswer(i);
+  div.appendChild(your);
+  const ans = document.createElement('div');
+  ans.className = 'review-line';
+  ans.textContent = '正确答案：' + fmtAnswer(q);
+  div.appendChild(ans);
+  return div;
+}
+
+function redoWrong() {
+  const w = wrongBook();
+  const ids = Object.keys(w);
+  if (!ids.length) { alert('错题本是空的。'); return; }
+  mode = 'practice';
+  pool = flat.filter((r) => ids.indexOf(qidOf(r)) >= 0);
+  shuffle(pool);
+  pos = 0;
+  answers = pool.map(() => ({ sel: [], done: false, ok: null }));
+  setupPanel.hidden = true; quizPanel.hidden = false; resultPanel.hidden = true;
+  render(); window.scrollTo(0, 0);
+}
+
+function restart() {
+  setupPanel.hidden = false; quizPanel.hidden = true; resultPanel.hidden = true;
+  window.scrollTo(0, 0);
+}
+
+// ---------------- 题库解析 / 导入 ----------------
+function pickField(obj, names) {
+  for (let i = 0; i < names.length; i++) {
+    const n = names[i];
+    if (obj[n] !== undefined && obj[n] !== null && obj[n] !== '') return obj[n];
+  }
+  return undefined;
+}
+function normType(v) {
+  if (!v) return null;
+  const s = String(v).trim().toLowerCase();
+  const map = {
+    single: 'single', multi: 'multi', judge: 'judge',
+    '单选': 'single', '单选题': 'single', '单项选择': 'single', '单项选择题': 'single',
+    '多选': 'multi', '多选题': 'multi', '多项选择': 'multi', '多项选择题': 'multi',
+    '判断': 'judge', '判断题': 'judge', '是非题': 'judge', 'tf': 'judge', 'truefalse': 'judge',
+  };
+  if (map[s]) return map[s];
+  if (s.indexOf('单选') === 0) return 'single';
+  if (s.indexOf('多选') === 0) return 'multi';
+  if (s.indexOf('判断') === 0) return 'judge';
+  return null;
+}
+function parseJudge(v) {
+  if (typeof v === 'boolean') return v ? 0 : 1;
+  if (typeof v === 'number') return (v === 0 || v === 1) ? v : null;
+  if (Array.isArray(v)) return v.length === 1 ? parseJudge(v[0]) : null;
+  if (typeof v === 'string') {
+    const s = v.trim();
+    if (/^(对|正确|是|√|✓|T|TRUE|Y|YES|A)$/i.test(s)) return 0;
+    if (/^(错|错误|否|×|✗|F|FALSE|N|NO|B)$/i.test(s)) return 1;
+  }
+  return null;
+}
+function parseChoice(v, optCount) {
+  const out = [];
+  const pushNum = (n) => { if (typeof n === 'number' && isFinite(n)) out.push(n); };
+  const pushStr = (s) => {
+    s = String(s).trim();
+    if (/^\d+$/.test(s)) { pushNum(parseInt(s, 10)); return; }
+    const up = s.toUpperCase();
+    for (let i = 0; i < up.length; i++) {
+      const ch = up.charAt(i);
+      if (ch >= 'A' && ch <= 'Z') {
+        const n = ch.charCodeAt(0) - 65;
+        if (n >= 0 && n < optCount) out.push(n);
+      }
+    }
+  };
+  if (typeof v === 'number') pushNum(v);
+  else if (typeof v === 'string') pushStr(v);
+  else if (Array.isArray(v)) {
+    v.forEach((x) => {
+      if (typeof x === 'number') pushNum(x);
+      else pushStr(x);
+    });
+  }
+  const uniq = [];
+  out.forEach((n) => { if (uniq.indexOf(n) < 0) uniq.push(n); });
+  return uniq.sort((a, b) => a - b);
+}
+function parseOptions(v) {
+  const clean = (s) => String(s).replace(/^[A-Fa-f][\.、:：\s]\s*/, '').trim();
+  if (Array.isArray(v)) return v.map(clean).filter((s) => s.length > 0);
+  if (v && typeof v === 'object') {
+    return Object.keys(v).sort().map((k) => clean(v[k])).filter((s) => s.length > 0);
+  }
+  return [];
+}
+
+function normalizeQuestion(raw, label) {
+  if (typeof raw === 'string') raw = { stem: raw };
+  if (!raw || typeof raw !== 'object') return { err: label + '：题目格式错误（应为对象）' };
+  const stem = String(pickField(raw, ['stem', 'question', 's', 'content', 'title', 'text']) || '').trim();
+  if (!stem) return { err: label + '：缺少题干（stem / question）' };
+  const opts = parseOptions(pickField(raw, ['options', 'o', 'choices', 'opts']));
+  const ansRaw = pickField(raw, ['answer', 'a', 'correct', 'key', 'answers']);
+  let type = normType(pickField(raw, ['type', 't', 'kind']));
+
+  if (type === 'judge' || (!type && !opts.length)) {
+    const j = parseJudge(ansRaw);
+    if (j === null) return { err: label + '：判断题答案无法识别（可用 对/错、true/false、0/1）' };
+    return { q: { t: 'judge', s: stem, o: ['正确', '错误'], a: [j] } };
+  }
+  if (!opts.length) return { err: label + '：缺少选项（options）' };
+  const arr = parseChoice(ansRaw, opts.length);
+  if (!arr.length) return { err: label + '：答案无法识别或超出选项范围（可用 0 起始序号或字母，如 A / AC）' };
+  type = type || (arr.length > 1 ? 'multi' : 'single');
+  if (type === 'single' && arr.length > 1) return { err: label + '：单选题只能有一个答案' };
+  return { q: { t: type, s: stem, o: opts, a: arr } };
+}
+
+function normalizeBank(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('题库文件必须是一个 JSON 对象或题目数组');
+  const errors = [];
+  const name = String(pickField(raw, ['name', 'title', 'bankName']) || '未命名题库').trim();
+  const chapters = raw.chapters || raw.sections || raw.parts;
+  const out = [];
+  if (Array.isArray(chapters) && chapters.length) {
+    chapters.forEach((ch, ci) => {
+      const title = String(pickField(ch, ['title', 'name', 'chapter', 'id']) || ('第' + (ci + 1) + '章'));
+      const qs = pickField(ch, ['questions', 'qs', 'items', 'list', 'data']);
+      if (!Array.isArray(qs) || !qs.length) {
+        errors.push('章节「' + title + '」没有题目');
+        return;
+      }
+      const norm = [];
+      qs.forEach((rawQ, qi) => {
+        const r = normalizeQuestion(rawQ, '章节「' + title + '」第' + (qi + 1) + '题');
+        if (r.err) errors.push(r.err); else norm.push(r.q);
+      });
+      if (norm.length) out.push({ id: 'c' + (ci + 1), title: title, qs: norm });
+    });
+  } else {
+    const list = raw.questions || raw.qs || raw.items || raw;
+    if (!Array.isArray(list)) throw new Error('没有找到题目数组（支持 questions / qs / items，或直接传题目数组）');
+    const norm = [];
+    list.forEach((rawQ, qi) => {
+      const r = normalizeQuestion(rawQ, '第' + (qi + 1) + '题');
+      if (r.err) errors.push(r.err); else norm.push(r.q);
+    });
+    if (norm.length) out.push({ id: 'c1', title: '全部题目', qs: norm });
+  }
+  if (errors.length) {
+    const e = new Error(errors.slice(0, 8).join('\n') + (errors.length > 8 ? '\n…' : ''));
+    e.details = errors;
+    throw e;
+  }
+  if (!out.length) throw new Error('题库里没有有效题目');
+  return { name: name, chapters: out };
+}
+
+function importBankFromText(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  let raw;
+  try { raw = JSON.parse(text); } catch (e) { throw new Error('JSON 解析失败：' + e.message); }
+  const norm = normalizeBank(raw);
+  const id = 'up' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+  const up = uploadedBanks();
+  up[id] = { id: id, name: norm.name, chapters: norm.chapters };
+  store.set(K_UPLOADED, up);
+  switchBank(id);
+  return id;
+}
+
+function showImport(msg, ok) {
+  const el = $('importMsg');
+  el.className = 'import-msg ' + (ok ? 'ok' : 'err');
+  el.textContent = msg;
+}
+
+function downloadFile(name, text) {
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+const TEMPLATE = '{\n' +
+  '  "name": "我的题库",\n' +
+  '  "chapters": [\n' +
+  '    {\n' +
+  '      "title": "第一章",\n' +
+  '      "questions": [\n' +
+  '        { "type": "single", "stem": "示例单选题：答案写 1 表示 B", "options": ["选项A", "选项B", "选项C"], "answer": 1 },\n' +
+  '        { "type": "multi", "stem": "示例多选题：答案可写 [0,2] 或 \\"AC\\"", "options": ["甲", "乙", "丙", "丁"], "answer": "AC" },\n' +
+  '        { "type": "judge", "stem": "示例判断题：答案写 对/错 或 true/false", "answer": "对" }\n' +
+  '      ]\n' +
+  '    }\n' +
+  '  ]\n' +
+  '}\n';
+
+function exportCurrent() {
+  const b = curBank();
+  const out = {
+    name: b.name,
+    chapters: b.chapters.map((ch) => ({
+      title: ch.title,
+      questions: ch.qs.map((q) => q.t === 'judge'
+        ? { type: 'judge', stem: q.s, answer: q.a[0] === 0 ? '对' : '错' }
+        : { type: q.t, stem: q.s, options: q.o, answer: q.a }),
+    })),
+  };
+  downloadFile(b.name.replace(/[\\/:*?"<>|]/g, '_') + '.json', JSON.stringify(out, null, 2));
+}
+
+// ---------------- events ----------------
+$('startBtn').addEventListener('click', () => startSession($('modeSelect').value, false));
+$('wrongBtn').addEventListener('click', () => startSession('practice', true));
+$('resetWrongBtn').addEventListener('click', () => { store.set(wrongKey(), {}); refreshWrongCount(); });
+$('prevBtn').addEventListener('click', gotoPrev);
+$('nextBtn').addEventListener('click', gotoNext);
+$('confirmBtn').addEventListener('click', confirmMulti);
+$('submitBtn').addEventListener('click', submitExam);
+$('restartBtn').addEventListener('click', restart);
+$('resultRestartBtn').addEventListener('click', restart);
+$('resultAgainBtn').addEventListener('click', () => { if (mode === 'exam') startSession('exam', false); else startSession('practice', false); });
+$('redoWrongBtn').addEventListener('click', redoWrong);
+$('bankSelect').addEventListener('change', () => switchBank($('bankSelect').value));
+$('uploadBtn').addEventListener('click', () => $('fileInput').click());
+$('templateBtn').addEventListener('click', () => downloadFile('题库模板.json', TEMPLATE));
+$('exportBtn').addEventListener('click', exportCurrent);
+$('deleteBankBtn').addEventListener('click', () => {
+  if (curBankId === 'builtin') return;
+  if (!confirm('确定删除题库「' + curBank().name + '」吗？')) return;
+  const up = uploadedBanks();
+  delete up[curBankId];
+  store.set(K_UPLOADED, up);
+  switchBank('builtin');
+});
+$('fileInput').addEventListener('change', () => {
+  const input = $('fileInput');
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const buf = fr.result;
+    const utf8 = new TextDecoder('utf-8').decode(buf);
+    const texts = utf8.indexOf('\uFFFD') >= 0 ? [() => new TextDecoder('gbk').decode(buf), () => utf8] : [() => utf8];
+    let lastErr = null;
+    for (let i = 0; i < texts.length; i++) {
+      try {
+        const id = importBankFromText(texts[i]());
+        const b = bankById(id);
+        showImport('✅ 导入成功：' + b.name + '（' + bankTotal(b) + ' 题）', true);
+        input.value = '';
+        return;
+      } catch (e) { lastErr = e; }
+    }
+    showImport('❌ 导入失败：\n' + (lastErr && lastErr.message ? lastErr.message : '未知错误'), false);
+    input.value = '';
+  };
+  fr.readAsArrayBuffer(f);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (quizPanel.hidden) return;
+  const key = e.key;
+  if (key >= '1' && key <= '9') {
+    const i = key.charCodeAt(0) - 49;
+    const q = cur().q;
+    if (mode !== 'browse' && !curAns().done && i < q.o.length) {
+      if (mode === 'practice' && q.t !== 'multi') pickOption(i);
+      else toggleOption(i);
+    }
+  } else if (key === 'Enter') {
+    const a = curAns(), q = cur().q;
+    if (mode === 'practice' && q.t === 'multi' && a.sel.length && !a.done) confirmMulti();
+    else if (mode !== 'browse') gotoNext();
+  } else if (key === 'ArrowRight') { gotoNext(); }
+  else if (key === 'ArrowLeft') { gotoPrev(); }
+});
+
+// ---------------- init ----------------
+buildChapterSelect();
+refreshBankSelect();
+refreshHeaderStats();
+
+window.__quizTest = {
+  normalizeBank: normalizeBank,
+  importBankFromText: importBankFromText,
+  bankTotal: bankTotal,
+  bankById: bankById,
+  switchBank: switchBank,
+  allBanks: allBanks,
+  chapters: () => curBank().chapters,
+  curBankId: () => curBankId,
+};
+
+</script>
+</body>
+</html>
